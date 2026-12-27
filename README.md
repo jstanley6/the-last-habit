@@ -1,50 +1,40 @@
-# Welcome to your Expo app 👋
+# The Last Habit
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile app prototype exploring a survival-themed approach to everyday habit logging. The intended product combines daily check-ins with progress and story-driven motivation.
 
-## Get started
+**Current status: unfinished development prototype, not released.**
 
-1. Install dependencies
+## Technology
 
-   ```bash
-   npm install
-   ```
+- Expo SDK 54, React Native, TypeScript and Expo Router
+- Supabase client and preliminary authenticated habit-logging screen
+- Supabase Edge Function scaffolding for a possible future checkout flow
 
-2. Start the app
+## What exists today
 
-   ```bash
-   npx expo start
-   ```
+- Expo navigation shell under `src/app/`.
+- A habit-logging screen under `src/screens/HabitLogScreen.js` that attempts to insert a signed-in user's selected habit into a Supabase `habits` table (water, sleep, exercise and journal).
+- Environment-based Supabase client setup.
+- Several placeholder screens and backend functions; authentication, route integration, database policies, subscriptions and end-to-end behavior are **not** accepted or complete.
 
-In the output, you'll find options to open the app in a
+Do not connect this prototype to real customer data or enable payment operations.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Local development
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Install the project's locked dependencies in a supported Node environment:
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm ci
+npm run check:paths
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Expo provides platform-specific start commands in `package.json`. If testing the preliminary Supabase module, use an isolated development project and local environment configuration; copy `.env.example` to `.env` and supply only client-safe values. Never put service-role keys or payment-provider secrets in mobile client configuration.
 
-## Learn more
+The configuration paths and source aliases point to the actual `src/` directory. The obsolete starter reset command has been removed from the npm scripts; the original helper remains in source.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Verification and next milestone
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The path check validates tracked image paths and local alias references without installing Expo or connecting to a backend. It does not establish a passing Android/iOS build, authentication, data synchronization, accessibility, or checkout security.
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Next milestone: original daily habit interface and local-only experience, then testable account/data synchronization with verified database access policies. Keep paid features disabled until the core app and backend are accepted.
