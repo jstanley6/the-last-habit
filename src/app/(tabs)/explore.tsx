@@ -1,112 +1,60 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
+import { MILESTONES, HABITS } from '../../domain/habitEngine';
+import { useHabitProgress } from '../../components/HabitProgressProvider';
+import { Page, palette, ProgressBar, StorageStatus, styles } from '../../components/refuge-ui';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
-
-export default function TabTwoScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
+export default function RefugeScreen() {
+  const { summary } = useHabitProgress();
+  return <Page>
+    <View style={{gap:6}}>
+      <Text style={styles.title}>Your refuge</Text>
+      <Text style={styles.muted}>Small actions, lasting progress.</Text>
+    </View>
+    <StorageStatus/>
+    {summary && <>
+      <View style={local.stats}>
+        {([{label:'Check-ins',value:summary.total},{label:'Active days',value:summary.activeDays},{label:'Supplies',value:summary.supplies}]).map(item=><View key={item.label} style={local.stat}><Text style={local.number}>{item.value}</Text><Text style={styles.muted}>{item.label}</Text></View>)}
+      </View>
+      <View style={styles.panel}>
+        <Text style={styles.heading}>Last seven days</Text>
+        <View style={local.week}>
+          {summary.week.map(({date,count})=><View key={date} style={local.day} accessibilityLabel={`${date}: ${count} of ${HABITS.length} check-ins`}>
+            <Text style={local.count}>{count}</Text>
+            <View style={local.bar}><View style={{height:`${count/HABITS.length*100}%`,backgroundColor:palette.accent,borderRadius:5,width:'100%'}}/></View>
+            <Text style={local.dayText}>{new Date(date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})}</Text>
+          </View>)}
+        </View>
+        <Text style={styles.muted}>Every day is a new chance; skipped days do not remove progress.</Text>
+      </View>
+      <View style={styles.panel}>
+        <Text style={styles.heading}>Restoration milestones</Text>
+        <ProgressBar value={summary.achieved/MILESTONES.length} label="Refuge milestones completed"/>
+        {MILESTONES.map(m=>{
+          const unlocked=summary.supplies>=m.cost;
+          return <View key={m.id} style={local.milestone}>
+            <View style={[local.marker,unlocked&&{borderColor:palette.green}]}><Feather name={m.icon} size={22} color={unlocked?palette.green:palette.muted}/></View>
+            <View style={{flex:1,gap:4}}>
+              <Text style={local.milestoneTitle}>{m.label}</Text>
+              <Text style={styles.muted}>{m.description}</Text>
+              <Text style={{color:unlocked?palette.green:palette.accent,fontSize:13,fontWeight:'700'}}>{unlocked?'Restored':`${m.cost} supplies required`}</Text>
+            </View>
+          </View>;
         })}
-      </Collapsible>
-    </ParallaxScrollView>
-  );
+      </View>
+    </>}
+  </Page>;
 }
-
-const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
-  },
+const local=StyleSheet.create({
+  stats:{flexDirection:'row',gap:8},
+  stat:{flex:1,alignItems:'center',padding:10,borderRadius:13,borderWidth:1,borderColor:palette.border,backgroundColor:palette.surface,gap:5},
+  number:{color:palette.accent,fontSize:24,fontWeight:'800'},
+  week:{flexDirection:'row',justifyContent:'space-between',gap:4},
+  day:{flex:1,gap:5,alignItems:'center'},
+  bar:{height:94,width:'70%',borderRadius:5,backgroundColor:palette.raised,justifyContent:'flex-end',overflow:'hidden'},
+  count:{color:palette.text,fontWeight:'700'},
+  dayText:{color:palette.muted,fontSize:11},
+  milestone:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:12,borderBottomColor:palette.border,borderBottomWidth:1},
+  marker:{height:46,width:46,borderRadius:14,borderWidth:1,borderColor:palette.border,backgroundColor:palette.raised,alignItems:'center',justifyContent:'center'},
+  milestoneTitle:{fontSize:16,color:palette.text,fontWeight:'700'},
 });
