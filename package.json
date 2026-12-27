@@ -11,7 +11,8 @@
     "check:paths": "node scripts/check-project-paths.mjs",
     "test:core": "node --experimental-strip-types --test tests/habit-engine.test.mjs",
     "typecheck": "tsc --noEmit",
-    "test:web": "node tests/web-smoke.mjs"
+    "test:web": "node tests/web-smoke.mjs",
+    "test:backup": "node --experimental-strip-types --test tests/portable-backup.test.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
