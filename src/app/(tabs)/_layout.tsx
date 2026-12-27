@@ -1,35 +1,16 @@
+import { Feather } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Platform } from 'react-native';
+import { HabitProgressProvider } from '../../components/HabitProgressProvider';
+import { palette } from '../../components/refuge-ui';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
-  return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
+  return <HabitProgressProvider>
+    <Tabs screenOptions={{ headerShown:false,tabBarActiveTintColor:palette.accent,tabBarInactiveTintColor:palette.muted,
+      tabBarStyle:{backgroundColor:palette.surface,borderTopColor:palette.border,...Platform.select({web:{height:67,paddingTop:4,paddingBottom:9},default:{}})},
+      tabBarLabelStyle:{fontSize:12,fontWeight:'700'},sceneStyle:{backgroundColor:palette.background} }}>
+      <Tabs.Screen name="index" options={{title:'Today',tabBarIcon:({color,size})=><Feather name="calendar" color={color} size={size}/>}}/>
+      <Tabs.Screen name="explore" options={{title:'Refuge',tabBarIcon:({color,size})=><Feather name="compass" color={color} size={size}/>}}/>
     </Tabs>
-  );
+  </HabitProgressProvider>;
 }

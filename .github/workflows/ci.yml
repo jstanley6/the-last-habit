@@ -1,34 +1,25 @@
-name: CI
-
+name: Local app checks
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
-
+    branches: [main]
+permissions:
+  contents: read
 jobs:
-  validate-and-simulate:
+  verify:
     runs-on: ubuntu-latest
-    env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      SIM_API_URL: ${{ secrets.SIM_API_URL }} # staging functions endpoint
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
-      - name: Install deps
-        run: npm ci
-      - name: Validate events
-        run: npm run validate:events
-      - name: Dry-run import
-        run: npm run import:events:dry
-      - name: Short simulation
-        run: node tools/simulate.js evt_tutorial_001 200 simulate_ci.csv
-      - name: Upload simulation results
-        uses: actions/upload-artifact@v4
-        with:
-          name: simulate-results
-          path: simulate_ci.csv
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:paths
+      - run: npm run test:core
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx expo export --platform web
+      - run: npx playwright-core install --with-deps chromium --only-shell
+      - run: npm run test:web
